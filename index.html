@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ʀᴀᴅʜɪᴋᴀ-ᴛᴜɴᴇs</title>
+  <style>
+    body {
+      background-color: #000;
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding-bottom: 100px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      background: linear-gradient(45deg, #ff00ff, #00ffff);
+      color: #fff;
+      font-size: 1.5em;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 15px #ff00ff, 0 0 30px #00ffff;
+    }
+    header img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      margin-right: 10px;
+      box-shadow: 0 0 10px #ff00ff;
+    }
+    .toolbar {
+      text-align: center;
+      margin: 20px 0;
+    }
+    .toolbar button {
+      margin: 6px;
+      padding: 10px 20px;
+      font-size: 1em;
+      background: linear-gradient(135deg, #00ff00, #ff00ff);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #00ff00, 0 0 20px #ff00ff;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .toolbar button.active {
+      box-shadow: 0 0 15px #00ffff, 0 0 30px #ff00ff;
+      transform: scale(1.05);
+    }
+    .section-title {
+      font-size: 1.2em;
+      font-weight: bold;
+      margin: 10px 20px;
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff;
+    }
+    .song-list {
+      list-style: none;
+      padding: 0 20px;
+    }
+    .song-item {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      background: #111;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px #ff00ff;
+    }
+    .song-item img {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      margin-right: 10px;
+      box-shadow: 0 0 5px #00ff00;
+    }
+    .song-item span {
+      flex-grow: 1;
+      margin-right: 10px;
+      color: #fff;
+      text-shadow: 0 0 5px #00ffff;
+    }
+    .play-button, .stop-button {
+      margin: 0 5px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+    .play-button {
+      background: linear-gradient(135deg, #00ff00, #00ffff);
+      color: #fff;
+      box-shadow: 0 0 10px #00ff00, 0 0 20px #00ffff;
+    }
+    .stop-button {
+      background: linear-gradient(135deg, #ff3300, #ff00ff);
+      color: #fff;
+      box-shadow: 0 0 10px #ff3300, 0 0 20px #ff00ff;
+      display: none;
+    }
+    .player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(90deg, #111, #ff00ff);
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      gap: 12px;
+      z-index: 1000;
+      border-top: 2px solid #00ffff;
+      box-shadow: 0 0 15px #00ffff;
+    }
+    .song-info {
+      flex-grow: 1;
+    }
+    #lyrics {
+      margin-top: 5px;
+      color: #aaa;
+      font-size: 0.9em;
+      white-space: pre-wrap;
+      text-shadow: 0 0 5px #ff00ff;
+    }
+    .error-message {
+      color: #ff4444;
+      text-align: center;
+      margin: 10px 0;
+      display: none;
+      text-shadow: 0 0 5px #ff4444;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.8);
+    }
+    .modal-content {
+      background: linear-gradient(45deg, #ff00ff, #00ffff);
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 12px;
+      width: 80%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 0 20px #00ff00, 0 0 40px #ff00ff;
+    }
+    .modal img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin-bottom: 10px;
+      box-shadow: 0 0 15px #00ffff;
+    }
+    .modal h2 {
+      margin: 10px 0;
+      color: #fff;
+      text-shadow: 0 0 10px #00ff00;
+    }
+    .modal p {
+      margin: 5px 0;
+      color: #fff;
+      text-shadow: 0 0 5px #ff00ff;
+    }
+    .modal a {
+      color: #00ffff;
+      text-decoration: none;
+      cursor: pointer;
+      text-shadow: 0 0 5px #00ffff;
+    }
+    .support-btn {
+      background: linear-gradient(135deg, #00ff00, #ff00ff);
+      color: #fff;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+      text-decoration: none;
+      display: inline-block;
+      box-shadow: 0 0 10px #00ff00, 0 0 20px #ff00ff;
+    }
+    .close {
+      color: #fff;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      text-shadow: 0 0 10px #ff00ff;
+    }
+  </style>
+</head>
+<body>
+
+<header onclick="openModal()">
+  <img src="https://files.catbox.moe/naopdi.jpg" alt="Owner" />
+  ʀᴀᴅʜɪᴋᴀ ᴛᴜɴᴇs
+</header>
+
+<a href="https://t.me/RADHIKA_YIIOO" target="_blank" style="display:block;text-align:center;margin:15px;">
+  <button style="background:linear-gradient(135deg,#00ff00,#ff00ff);color:#fff;padding:8px 16px;border:none;border-radius:8px;cursor:pointer;box-shadow:0 0 10px #00ff00, 0 0 20px #ff00ff;">
+    📢 ᴊᴏɪɴ ᴏᴜʀ ᴛᴇʟᴇɢʀᴀᴍ ᴄʜᴀɴɴᴇʟ
+  </button>
+</a>
+
+<audio id="audioPlayer" src="" preload="auto" hidden></audio>
+<audio id="bgMusic" src="https://files.catbox.moe/vy0jhr.mp3" loop hidden></audio>
+
+<p id="errorMessage" class="error-message">Failed to load audio. Please try again.</p>
+
+<div class="toolbar">
+  <button onclick="filterCategory('all')" aria-label="Show all songs">🌟 ᴀʟʟ</button>
+  <button onclick="filterCategory('devotional')" aria-label="Show devotional songs">🕉 ᴅᴇᴠᴏᴛɪᴏɴᴀʟ</button>
+  <button onclick="filterCategory('bollywood')" aria-label="Show Bollywood songs">🎬 Bollywood</button>
+</div>
+
+<!-- Devotional Section -->
+<div class="section-title">ᴅᴇᴠᴏᴛɪᴏɴᴀʟ sᴏɴɢs</div>
+<ul class="song-list" id="devotionalList"></ul>
+
+<!-- Bollywood Section -->
+<div class="section-title">ʙᴏʟʟʏᴡᴏᴏᴅ sᴏɴɢs</div>
+<ul class="song-list" id="bollywoodList"></ul>
+
+<div class="player-bar" id="playerBar" style="display:none;">
+  <div class="song-info">
+    <strong id="playerTitle">ɴᴏᴡ ᴘʟᴀʏɪɴɢ</strong><br>
+    <small id="timer">0:00</small><br>
+    <div id="lyrics"></div>
+  </div>
+  <input type="range" id="volumeSlider" min="0" max="100" value="100" onchange="setVolume(this.value)" aria-label="Volume control">
+  <button class="play-button" onclick="playPlaylist()" aria-label="Play playlist">▶ Play</button>
+  <button class="stop-button" onclick="stopPlayback()" aria-label="Stop playback">⏹ Stop</button>
+</div>
+
+<!-- Owner Modal -->
+<div id="ownerModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <img src="https://files.catbox.moe/naopdi.jpg" alt="Owner" />
+    <h2>ᴘᴀɴᴅᴀ-ʙᴀʙʏ</h2>
+    <p>ᴏᴡɴᴇʀ ᴏғ ʀᴀᴅʜɪᴋᴀ ᴛᴜɴᴇs</p>
+    <p>ᴜsᴇʀɴᴀᴍᴇ: <a onclick="openProfile()" style="cursor:pointer;">@ll_PANDA_BBY_ll</a></p>
+    <a href="https://t.me/RADHIKA_YIIOO" target="_blank" class="support-btn">Support Channel</a>
+    <a href="https://t.me/+TQnGqdM7981lNTI9" target="_blank" class="support-btn">sᴜᴘᴘᴏʀᴛ ɢʀᴏᴜᴘ</a>
+  </div>
+</div>
+
+<script>
+  const songs = [
+    { id: "BhwOproElxU", title: "Om Jai Shiv Omkara", artist: "Anuradha Paudwal", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", lyrics: "Om Jai Shiv Omkara... (line 1)\nSwami Jai Shiv Omkara... (line 2)" },
+    { id: "54wF5mXTPJw", title: "Lagan Tumse Laga Bethe Hai", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "dx4Teh-nv3A", title: "Namo Namo", artist: "Amit Trivedi", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "3-zDYh7zYIU", title: "Shiv Bhajan", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "ZkKStVgGEJY", title: "Ram Bhajan", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "3ucCEjXS9n8", title: "Om Jai Jagdish Hare", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "qQKiEFaIsqo", title: "Shiv Bhajan 2024", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "4DkNCgUXbig", title: "Parvati Boli Shankar Se", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "mowxFsXgeK0", title: "Hanumat Ki Chaya", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "UmBqTzvOVc0", title: "Sanso Ki Mala Pe Simru", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "f18cpg-mTrY", title: "Shri Krishna Govind", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "UrKTU2PJpmg", title: "Kanha Kanha", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "ioavJ6DdCt8", title: "Tere Hawaale Kanhaiya", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "1JKuv-OWpM8", title: "Achyutam Keshavam", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "tBgNpc39FJk", title: "Adhram Madhuram", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "13cHnQ1Suj8", title: "Radhe Radhe", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "obl_mT6M5Jw", title: "Krishna Janmashtami", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "1qmPNot9NJs", title: "Shri Krishna Govind", artist: "Jubin Nautiyal", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-18.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "05xZEReqo1w", title: "O Kanha Ab To Murli", artist: "Unknown", category: "devotional", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-19.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "sUf2PtEZris", title: "Bollywood Song 1", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-20.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "N4wK3NtVRT0", title: "Bollywood Song 2", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "6StIp8qXYJ8", title: "Bollywood Song 3", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "g29SYU09kj0", title: "Bollywood Song 4", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "3pYKz7Ex-28", title: "Bollywood Song 5", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "knGCfzm4jWs", title: "Bollywood Song 6", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "Qo4IOTAbGAM", title: "Bollywood Song 7", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "usVq_4K_m_w", title: "Bollywood Song 8", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "WpBn9w-Js_c", title: "Bollywood Song 9", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "8of5w7RgcTc", title: "Bollywood Song 10", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "KGn-erOG-Bs", title: "Bollywood Song 11", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "9l5QY7BJmHQ", title: "Bollywood Song 12", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "k6q4lENp434", title: "Bollywood Song 13", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "b2uUCRkQTyk", title: "Bollywood Song 14", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "nq2i2VyrF2c", title: "Bollywood Song 15", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "ge_UgErt4yo", title: "Bollywood Song 16", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "QPSAjqjylTc", title: "Bollywood Song 17", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "tYKrORILFOg", title: "Bollywood Song 18", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-17.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "IjJ7_pckVK8", title: "Bollywood Song 19", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-18.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "i9gRDqCXJuQ", title: "Bollywood Song 20", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-19.mp3", lyrics: "Lyrics not added yet..." },
+    { id: "0KNk-Joi-NM", title: "Bollywood Song 21", artist: "Unknown", category: "bollywood", audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-20.mp3", lyrics: "Lyrics not added yet..." }
+  ];
+
+  const devotionalList = document.getElementById("devotionalList");
+  const bollywoodList = document.getElementById("bollywoodList");
+  const audioPlayer = document.getElementById("audioPlayer");
+  const playerBar = document.getElementById("playerBar");
+  const playerTitle = document.getElementById("playerTitle");
+  const timer = document.getElementById("timer");
+  const lyricsDisplay = document.getElementById("lyrics");
+  const errorMessage = document.getElementById("errorMessage");
+  const playButton = document.querySelector(".play-button");
+  const stopButton = document.querySelector(".stop-button");
+
+  let currentIndex = 0;
+  let isPlaying = false;
+  let timerInterval = null;
+  let elapsed = 0;
+
+  function renderSongs(category = 'all') {
+    devotionalList.innerHTML = '';
+    bollywoodList.innerHTML = '';
+
+    const filteredSongs = songs.filter(song => category === 'all' || song.category === category);
+
+    filteredSongs.forEach((song, index) => {
+      const list = song.category === 'devotional' ? devotionalList : bollywoodList;
+      const item = document.createElement('li');
+      item.className = 'song-item';
+      item.innerHTML = `
+        <img src="https://i.ytimg.com/vi/${song.id}/mqdefault.jpg" alt="${song.title}" />
+        <span>${song.title} - ${song.artist}</span>
+        <button class="play-button" onclick="playSong(${index})" aria-label="Play ${song.title}">▶ Play</button>
+        <button class="stop-button" onclick="stopPlayback()" aria-label="Stop ${song.title}" style="display:none;">⏹ Stop</button>
+      `;
+      list.appendChild(item);
+    });
+
+    document.querySelectorAll('.toolbar button').forEach(btn => btn.classList.remove('active'));
+    if (category !== 'all') {
+      document.querySelector(`.toolbar button[onclick="filterCategory('${category}')"]`).classList.add('active');
+    }
+  }
+
+  function playSong(index) {
+    const bgMusic = document.getElementById("bgMusic");
+    bgMusic.pause();
+    errorMessage.style.display = 'none';
+    currentIndex = index;
+    isPlaying = true;
+    playNextSong();
+
+    document.querySelectorAll('.stop-button').forEach(btn => btn.style.display = 'none');
+    document.querySelectorAll('.play-button').forEach(btn => btn.disabled = true);
+    const currentStopButton = document.querySelectorAll('.song-item')[currentIndex].querySelector('.stop-button');
+    currentStopButton.style.display = 'inline-block';
+
+    playerBar.style.display = 'flex';
+  }
+
+  function playNextSong() {
+    if (currentIndex >= 0 && currentIndex < songs.length) {
+      const song = songs[currentIndex];
+      audioPlayer.src = song.audio;
+      playerTitle.textContent = `${song.title} - ${song.artist}`;
+      lyricsDisplay.textContent = song.lyrics;
+
+      audioPlayer.play().catch(error => {
+        console.error("Playback failed:", error);
+        errorMessage.textContent = `Failed to load audio: ${error.message}. Please try another song.`;
+        errorMessage.style.display = 'block';
+        setTimeout(() => errorMessage.style.display = 'none', 5000);
+        stopPlayback();
+      });
+
+      clearInterval(timerInterval);
+      elapsed = 0;
+      timerInterval = setInterval(() => {
+        elapsed++;
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        timer.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+        if (song.lyrics !== "Lyrics not added yet...") {
+          const lines = song.lyrics.split('\n');
+          const lineIndex = Math.floor((elapsed / 5) % lines.length);
+          lyricsDisplay.textContent = lines[lineIndex] || song.lyrics;
+        }
+      }, 1000);
+
+      audioPlayer.onended = () => {
+        currentIndex++;
+        if (currentIndex < songs.filter(s => s.category === document.querySelector('.toolbar button.active')?.dataset?.category || 'all').length) {
+          playNextSong();
+        } else {
+          stopPlayback();
+        }
+      };
+    }
+  }
+
+  function stopPlayback() {
+    const bgMusic = document.getElementById("bgMusic");
+    audioPlayer.pause();
+    audioPlayer.currentTime = 0;
+    bgMusic.play();
+    isPlaying = false;
+    currentIndex = -1;
+    playerBar.style.display = 'none';
+    clearInterval(timerInterval);
+    timer.textContent = '0:00';
+    lyricsDisplay.textContent = '';
+    document.querySelectorAll('.stop-button').forEach(btn => btn.style.display = 'none');
+    document.querySelectorAll('.play-button').forEach(btn => btn.disabled = false);
+  }
+
+  function setVolume(val) {
+    audioPlayer.volume = val / 100;
+    const bgMusic = document.getElementById("bgMusic");
+    bgMusic.volume = val / 100;
+  }
+
+  function filterCategory(cat) {
+    renderSongs(cat);
+    if (isPlaying) {
+      stopPlayback();
+      playSong(0);
+    }
+  }
+
+  function openModal() {
+    document.getElementById('ownerModal').style.display = 'block';
+  }
+
+  function closeModal() {
+    document.getElementById('ownerModal').style.display = 'none';
+  }
+
+  function openProfile() {
+    window.open('https://t.me/ll_PANDA_BBY_ll', '_blank');
+    closeModal();
+  }
+
+  window.onclick = function(event) {
+    const modal = document.getElementById('ownerModal');
+    if (event.target == modal) {
+      closeModal();
+    }
+  }
+
+  renderSongs();
+</script>
+
+</body>
+</html>
